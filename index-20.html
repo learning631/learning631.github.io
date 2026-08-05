@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050814">
+  <meta name="description" content="A source-grounded 3D Self-Clock faculty laboratory with twelve stages, a working 24-faculty catalog, reversible crosswalks, MoodSphere modulation, Mnemosphere notes, and provenance-aware exports.">
+  <title>Self-Clock 3D Faculty Laboratory</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <main id="app" data-theme="nocturne">
+    <div id="scene" aria-label="Interactive three-dimensional Self-Clock instrument"></div>
+    <div id="webglFallback" class="fallback" hidden>
+      <strong>3D rendering is unavailable.</strong>
+      <span>The source data and controls remain accessible, but this browser did not initialize WebGL.</span>
+    </div>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <button class="brand-mark" id="homeCameraBtn" type="button" title="Reset camera" aria-label="Reset camera">SC</button>
+        <div class="brand-copy">
+          <div class="eyebrow">Only When Prompted · Source-grounded prototype</div>
+          <h1>Self-Clock 3D Faculty Laboratory</h1>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Spatial interpretation mode">
+        <button class="mode-btn active" data-mode="catalog" type="button">
+          <span>Catalog</span><small>order only</small>
+        </button>
+        <button class="mode-btn" data-mode="developmental" type="button">
+          <span>Developmental</span><small>angle → stage</small>
+        </button>
+        <button class="mode-btn" data-mode="relational" type="button">
+          <span>Relational</span><small>radius → access</small>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <span class="status-chip"><i></i><span id="kernelStatus">Instrument ready</span></span>
+        <button class="icon-btn" id="undoBtn" type="button" aria-label="Undo" title="Undo">↶</button>
+        <button class="icon-btn" id="redoBtn" type="button" aria-label="Redo" title="Redo">↷</button>
+        <button class="icon-btn" id="helpBtn" type="button" aria-label="Keyboard help" title="Keyboard help">?</button>
+        <button class="icon-btn" id="toggleUiBtn" type="button" aria-label="Hide interface" title="Hide interface">◫</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Laboratory sections">
+      <button class="tab active" data-tab="orient" type="button">Orient</button>
+      <button class="tab" data-tab="structure" type="button">Structure</button>
+      <button class="tab" data-tab="countercheck" type="button">Countercheck</button>
+      <button class="tab" data-tab="faculties" type="button">Faculties</button>
+      <button class="tab" data-tab="targets" type="button">Target Files</button>
+      <button class="tab" data-tab="design" type="button">Design</button>
+    </nav>
+
+    <aside class="workspace panel left-panel" aria-label="Laboratory controls">
+      <div class="panel-head">
+        <div>
+          <span class="panel-kicker" id="panelKicker">ORIENT / CURRENT FIELD</span>
+          <h2 id="panelTitle">Developmental orientation</h2>
+        </div>
+        <button class="panel-collapse" id="collapseLeftBtn" type="button" aria-label="Collapse controls">‹</button>
+      </div>
+
+      <div class="panel-scroll">
+        <section class="tab-view active" data-view="orient">
+          <div class="mode-rule" id="modeRule">
+            <strong>Catalog mode</strong>
+            <span>Faculty angle is catalog order only. It does not imply a developmental stage.</span>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-number" id="stageNumber">05</div>
+            <div>
+              <span class="micro" id="stageId">SC-STAGE-05</span>
+              <h3 id="stageName">Mirror</h3>
+              <p id="stageDescription">Foregrounds identity reflection, self-recognition, and role clarity.</p>
+            </div>
+          </div>
+
+          <div class="control-grid two">
+            <button class="control-btn" id="previousStageBtn" type="button">← Previous</button>
+            <button class="control-btn primary" id="nextStageBtn" type="button">Next →</button>
+          </div>
+
+          <div class="lesson-card">
+            <div class="section-line">
+              <span class="micro">GUIDED LESSON</span>
+              <span class="step-count" id="lessonStepCount">1 / 6</span>
+            </div>
+            <h3 id="lessonTitle">Orient to the field</h3>
+            <p id="lessonText">Identify the fixed Self origin, the stage sectors, the separate faculty halo, and the current interpretation mode.</p>
+            <div class="control-grid two">
+              <button class="control-btn" id="lessonBackBtn" type="button">Back</button>
+              <button class="control-btn primary" id="lessonNextBtn" type="button">Continue</button>
+            </div>
+          </div>
+
+          <div class="legend-block">
+            <span class="micro">VISUAL GRAMMAR</span>
+            <div class="legend-row"><i class="legend-self"></i><span><b>Center hub</b><small>Self as reference origin</small></span></div>
+            <div class="legend-row"><i class="legend-stage"></i><span><b>Twelve sectors</b><small>Developmental context</small></span></div>
+            <div class="legend-row"><i class="legend-faculty"></i><span><b>Faculty tokens</b><small>Working PTMF-24 catalog</small></span></div>
+            <div class="legend-row"><i class="legend-relation"></i><span><b>Relation threads</b><small>User-authored provisional crosswalk</small></span></div>
+          </div>
+        </section>
+
+        <section class="tab-view" data-view="structure">
+          <div class="selected-pair">
+            <div>
+              <span class="micro">SELECTED FACULTY</span>
+              <strong id="structureFaculty">Sa · Self-Awareness</strong>
+            </div>
+            <span>→</span>
+            <div>
+              <span class="micro">ACTIVE STAGE</span>
+              <strong id="structureStage">05 · Mirror</strong>
+            </div>
+          </div>
+
+          <div class="pending-card" id="pendingCard">
+            <span class="micro">PLACEMENT STATE</span>
+            <strong id="pendingTitle">No pending placement</strong>
+            <p id="pendingDescription">Switch to Developmental mode and drag a faculty token, or choose a stage and prepare the relation here.</p>
+          </div>
+
+          <label class="field">
+            <span>Relation type</span>
+            <select id="relationType">
+              <option value="foregrounded_by">foregrounded_by</option>
+              <option value="informs">informs</option>
+              <option value="partially_overlaps">partially_overlaps</option>
+              <option value="requires_crosswalk">requires_crosswalk</option>
+              <option value="conflicts_with">conflicts_with</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Required rationale</span>
+            <textarea id="relationRationale" placeholder="State why this provisional relation belongs."></textarea>
+          </label>
+
+          <div class="control-grid two">
+            <button class="control-btn primary" id="commitRelationBtn" type="button">Commit placement</button>
+            <button class="control-btn" id="cancelPendingBtn" type="button">Cancel</button>
+          </div>
+
+          <div class="access-card">
+            <div class="section-line">
+              <span class="micro">RELATIONAL ACCESSIBILITY</span>
+              <output id="accessibilityOutput">0.50</output>
+            </div>
+            <input id="accessibilityRange" type="range" min="0" max="1" step="0.01" value="0.5">
+            <p>Available only in Relational mode. Near and far are descriptive, not good or bad.</p>
+          </div>
+
+          <div class="section-line">
+            <span class="micro">CURRENT CROSSWALK</span>
+            <button class="text-btn" id="clearRelationsBtn" type="button">Clear all</button>
+          </div>
+          <div class="relation-list" id="relationList"></div>
+        </section>
+
+        <section class="tab-view" data-view="countercheck">
+          <div class="score-card">
+            <div class="score-ring" id="scoreRing"><strong id="checkScore">8</strong><span>/ 8</span></div>
+            <div><span class="micro">LIVE VALIDATION</span><h3 id="checkStatus">All active checks pass</h3><p>Prototype validity is not psychological or clinical validity.</p></div>
+          </div>
+          <div class="check-list" id="checkList"></div>
+          <div class="hard-stop">
+            <strong>Hard stop conditions</strong>
+            <p>Do not silently merge taxonomies, invent weights, treat stage selection as identity, treat radius as a clinical score, or call a structural proxy IIT Φ.</p>
+          </div>
+        </section>
+
+        <section class="tab-view" data-view="faculties">
+          <div class="faculty-toolbar">
+            <input id="facultySearch" type="search" placeholder="Search symbol, name, definition…">
+            <select id="facultyBlockFilter" aria-label="Filter faculty block">
+              <option value="ALL">All blocks</option>
+              <option value="S">S · Sensory</option>
+              <option value="P">P · Processing</option>
+              <option value="D">D · Deliberative</option>
+              <option value="F">F · Integrative</option>
+            </select>
+          </div>
+          <div class="faculty-grid" id="facultyGrid"></div>
+        </section>
+
+        <section class="tab-view" data-view="targets">
+          <div class="target-list" id="targetList"></div>
+          <div class="section-line">
+            <span class="micro">PORTABLE STATE</span>
+            <span id="stateSummary">0 relations · 0 memories</span>
+          </div>
+          <div class="control-grid two">
+            <button class="control-btn primary" id="exportStateBtn" type="button">Export state</button>
+            <label class="control-btn file-btn">Import state<input id="importStateInput" type="file" accept="application/json"></label>
+            <button class="control-btn" id="exportCrosswalkBtn" type="button">Crosswalk JSON</button>
+            <button class="control-btn" id="exportAuditBtn" type="button">Audit JSON</button>
+          </div>
+        </section>
+
+        <section class="tab-view" data-view="design">
+          <label class="field">
+            <span>Visual theme</span>
+            <select id="themeSelect">
+              <option value="nocturne">Nocturne</option>
+              <option value="blueprint">Blueprint</option>
+              <option value="solar">Solar instrument</option>
+            </select>
+          </label>
+          <label class="switch-row"><span><b>Ambient rotation</b><small>Slow camera-independent field motion</small></span><input id="ambientMotionToggle" type="checkbox" checked></label>
+          <label class="switch-row"><span><b>Faculty labels</b><small>Show all token labels</small></span><input id="labelsToggle" type="checkbox"></label>
+          <label class="switch-row"><span><b>Bloom</b><small>Post-processing glow</small></span><input id="bloomToggle" type="checkbox" checked></label>
+          <label class="switch-row"><span><b>High contrast</b><small>Increase interface separation</small></span><input id="contrastToggle" type="checkbox"></label>
+          <label class="switch-row"><span><b>Reduced motion</b><small>Disable nonessential movement</small></span><input id="reducedMotionToggle" type="checkbox"></label>
+          <label class="field">
+            <span>Pixel density</span>
+            <select id="qualitySelect">
+              <option value="1">Efficient</option>
+              <option value="1.5" selected>Balanced</option>
+              <option value="2">High</option>
+            </select>
+          </label>
+          <div class="control-grid two">
+            <button class="control-btn" id="resetCameraBtn" type="button">Reset camera</button>
+            <button class="control-btn danger" id="resetStateBtn" type="button">Reset state</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <aside class="workspace panel right-panel" aria-label="Selected item inspector">
+      <div class="panel-head">
+        <div>
+          <span class="panel-kicker">LIVE INSPECTOR</span>
+          <h2 id="inspectorHeading">Sa · Self-Awareness</h2>
+        </div>
+        <button class="panel-collapse" id="collapseRightBtn" type="button" aria-label="Collapse inspector">›</button>
+      </div>
+      <div class="panel-scroll">
+        <div class="faculty-hero block-P" id="facultyHero">
+          <div class="faculty-symbol" id="facultySymbol">Sa</div>
+          <div>
+            <span class="micro" id="facultyId">PTMF-013 · P-BLOCK</span>
+            <h3 id="facultyName">Self-Awareness</h3>
+            <p id="facultyDefinition">Awareness of self as agent.</p>
+          </div>
+        </div>
+
+        <dl class="meta-list">
+          <div><dt>Candidate class</dt><dd id="facultyClass">Latent construct / faculty / state</dd></div>
+          <div><dt>Confidence</dt><dd id="facultyConfidence">Moderate</dd></div>
+          <div><dt>Stage relation</dt><dd id="facultyStageRelation">Unassigned</dd></div>
+          <div><dt>Accessibility</dt><dd id="facultyAccessibility">0.50 · provisional</dd></div>
+        </dl>
+
+        <div class="inspector-actions">
+          <button class="control-btn primary" id="focusFacultyBtn" type="button">Focus in 3D</button>
+          <button class="control-btn" id="prepareRelationBtn" type="button">Prepare relation</button>
+        </div>
+
+        <section class="sphere-card">
+          <div class="section-line">
+            <span class="micro">MOODSPHERE</span>
+            <button class="text-btn" id="resetMoodBtn" type="button">Reset</button>
+          </div>
+          <p>Six reflective state coordinates modulate the visualization; they are not diagnostic measurements.</p>
+          <div class="slider-list" id="moodSliders"></div>
+        </section>
+
+        <section class="memory-card">
+          <div class="section-line">
+            <span class="micro">MNEMOSPHERE</span>
+            <span id="memoryCount">0 records</span>
+          </div>
+          <textarea id="memoryNote" placeholder="Attach a note, event, or interpretive marker to the current selection."></textarea>
+          <button class="control-btn primary full" id="addMemoryBtn" type="button">Record marker</button>
+          <div class="memory-list" id="memoryList"></div>
+        </section>
+
+        <section class="snapshot-card">
+          <div class="section-line">
+            <span class="micro">CONSTELLATION HISTORY</span>
+            <span id="snapshotCount">0 saved</span>
+          </div>
+          <div class="control-grid two">
+            <button class="control-btn primary" id="saveSnapshotBtn" type="button">Save state</button>
+            <button class="control-btn" id="playSnapshotsBtn" type="button">Playback</button>
+          </div>
+          <div class="snapshot-list" id="snapshotList"></div>
+        </section>
+      </div>
+    </aside>
+
+    <div class="scene-hud">
+      <div class="hud-card">
+        <span class="micro">ACTIVE MODE</span>
+        <strong id="hudMode">CATALOG</strong>
+        <small id="hudModeMeaning">Faculty angle is catalog order only.</small>
+      </div>
+      <div class="hud-card center">
+        <span class="micro">SELECTION</span>
+        <strong id="hudSelection">Sa · Self-Awareness</strong>
+        <small id="hudStage">Stage 05 · Mirror</small>
+      </div>
+      <div class="hud-card right">
+        <span class="micro">VALIDATION</span>
+        <strong id="hudValidation">8 / 8 PASS</strong>
+        <small id="hudState">0 relations · 0 memories</small>
+      </div>
+    </div>
+
+    <div class="mode-banner" id="modeBanner">
+      <b>Catalog mode:</b> faculty positions display catalog structure only; angle does not encode stage.
+    </div>
+
+    <div class="interaction-hint" id="interactionHint">Drag to orbit · Scroll to zoom · Select a stage or faculty token</div>
+
+    <dialog id="helpDialog">
+      <form method="dialog" class="dialog-card">
+        <div class="dialog-head"><div><span class="micro">INTERACTION MAP</span><h2>Keyboard and 3D controls</h2></div><button class="icon-btn" value="close" aria-label="Close">×</button></div>
+        <div class="shortcut-grid">
+          <kbd>1–6</kbd><span>Open laboratory tabs</span>
+          <kbd>← / →</kbd><span>Previous or next stage</span>
+          <kbd>[ / ]</kbd><span>Previous or next faculty</span>
+          <kbd>M</kbd><span>Cycle spatial mode</span>
+          <kbd>F</kbd><span>Focus selected faculty</span>
+          <kbd>S</kbd><span>Save constellation</span>
+          <kbd>Ctrl Z / Y</kbd><span>Undo or redo</span>
+          <kbd>0</kbd><span>Reset camera</span>
+          <kbd>H</kbd><span>Hide or show interface</span>
+        </div>
+        <p class="dialog-note">Developmental mode permits angular token placement. Relational mode permits radial accessibility adjustment. The interface changes mode visibly before geometry changes meaning.</p>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
